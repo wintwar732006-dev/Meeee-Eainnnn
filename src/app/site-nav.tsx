@@ -20,6 +20,9 @@ export async function SiteNav() {
   return <nav>
     <Link href="/#opportunities">Opportunities</Link>
     <Link href="/profile">My space</Link>
+    <Link href="/career-quiz">Career quiz</Link>
+    <Link href="/learning">Learning</Link>
+    <Link href="/community">Community</Link>
     {isAdmin && <Link href="/admin" className="nav-admin">Admin</Link>}
     {viewer ? <SiteSignOutButton/> : <Link href="/auth/sign-in" className="nav-signin">Sign in <span>↗</span></Link>}
   </nav>;

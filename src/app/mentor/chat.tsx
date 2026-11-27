@@ -1,0 +1,11 @@
+"use client";
+import { useState } from "react";
+
+type Message={role:"user"|"assistant";content:string};
+const chips=["Make a 3-month plan for my career goal","How do I fill my biggest skill gap?","Help me prepare for a scholarship"];
+function readable(content:string){try{const value=JSON.parse(content);return value.message??content}catch{return content}}
+export function MentorChat({initial}:{initial:Message[]}){
+ const[messages,setMessages]=useState(initial),[text,setText]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState("");
+ async function send(message=text){const prompt=message.trim();if(!prompt||busy)return;setError("");setText("");setMessages(old=>[...old,{role:"user",content:prompt}]);setBusy(true);try{const response=await fetch("/api/ai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode:"mentor",message:prompt})}),data=await response.json();if(!response.ok)throw new Error(data.error||"Could not get a response.");setMessages(old=>[...old,{role:"assistant",content:JSON.stringify(data.result)}])}catch(e){setError(e instanceof Error?e.message:"Could not reach the mentor.");setMessages(old=>old.slice(0,-1))}finally{setBusy(false)}}
+ return <section className="panel mentor-panel"><div className="chips">{chips.map(c=><button className="chip chip-button" key={c} onClick={()=>send(c)} disabled={busy}>{c}</button>)}</div><div className="mentor-thread" aria-live="polite">{messages.length?messages.map((m,i)=><article className={`mentor-message ${m.role}`} key={i}><span>{m.role==="user"?"You":"Mee-Eain Mentor"}</span><p>{readable(m.content)}</p>{m.role==="assistant"&&(()=>{try{const obj=JSON.parse(m.content);return obj.steps?.length?<ul>{obj.steps.map((s:string,j:number)=><li key={j}>{s}</li>)}</ul>:null}catch{return null}})()}</article>):<div className="empty">Ask about a career choice, skill gap, or opportunity you’re considering.</div>}</div>{error&&<div className="error" role="alert">{error}</div>}<form className="mentor-input" onSubmit={e=>{e.preventDefault();void send()}}><input value={text} onChange={e=>setText(e.target.value)} maxLength={4000} placeholder="What would you like help with?" aria-label="Message the career mentor"/><button className="button" disabled={busy||!text.trim()}>{busy?"Thinking…":"Send"}</button></form></section>
+}

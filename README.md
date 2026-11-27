@@ -34,11 +34,17 @@ For admin invitations during local development, set a private `DEMO_ADMIN_BOOTST
 
 - Searchable, filterable home listings and pinned announcements with saved/applied actions.
 - Neon Auth email/password registration and login. Student is the default role; admin promotion requires a server-checked invite code.
-- Profile page with university/major editing, Neon Auth ID, 14-day check-in calendar, streak count, and saved/applied tabs.
+- Career interest and skill quiz, saved career direction, skill coverage, and learning roadmap.
+- Opportunity match badges and gap-to-course links when a publisher has provided required skill tags.
+- Learning Hub mini-tasks, project links, XP levels, Personal Space portfolio, saved opportunity countdowns, and persistent checklists.
+- Personalized AI mentor, five-question text mock interviews, and structured CV/essay feedback (requires `OPENAI_API_KEY`; the reviewer currently takes pasted text and keeps a local PDF preview).
+- Anonymous community questions and replies, plus study buddy matching and connection requests.
+- Profile page with university/major editing, Neon Auth ID, 14-day check-in calendar, streak count, roadmap PDF print flow, and saved/applied tabs.
+- Telegram reminder preferences and a protected daily reminder endpoint (requires a Telegram bot token and `TELEGRAM_REMINDER_SECRET`; connect it to a scheduler).
 - Admin dashboard with user/listing/application KPIs, listing publishing/deletion, and student directory.
 - Server-side session and role checks for profile mutations and admin operations.
 - Sample homepage preview data when the database is not configured; live data and write features require Neon environment values.
 
 ## Database and environment
 
-The Drizzle schema is in `src/db/schema.ts`; data access lives in `src/db/index.ts` and `src/lib/data.ts`. See `.env.example`. Keep credentials in `.env.local` and Vercel project environment variables. Set your production origin as a Neon Auth trusted domain. Production verification links need custom SMTP.
+The Drizzle schema is in `src/db/schema.ts`; data access lives in `src/db/index.ts` and `src/lib/data.ts`. After pulling code changes, apply schema updates with `npm run db:push` (or generate and run migrations). See `.env.example`. Keep credentials in `.env.local` and deployment environment variables. Set your production origin as a Neon Auth trusted domain. Production verification links need custom SMTP. Configure a daily external cron to call `/api/cron/telegram-reminders` with `Authorization: Bearer $TELEGRAM_REMINDER_SECRET` to send deadline messages.

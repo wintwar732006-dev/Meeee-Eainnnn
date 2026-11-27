@@ -8,7 +8,7 @@ import { deletePost, publishPost, removeAction, updatePost, updateUserRole } fro
 const categories = ["announcement", "hackathon", "webinar", "event", "meetup", "internship", "volunteer"] as const;
 const pretty = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const dateLabel = (s: string | null) => s ? new Date(s + "T12:00:00").toLocaleDateString("en", { month: "short", day: "numeric" }) : "Open";
-type Listing = { id: string; title: string; category: string; summary: string; organization: string; locationOrLink: string; eventDate: string | null; deadline: string | null; isPinned: boolean };
+type Listing = { id: string; title: string; category: string; summary: string; organization: string; locationOrLink: string; eventDate: string | null; deadline: string | null; isPinned: boolean; requiredSkills?: string[] };
 type Person = { id: string; name: string; email: string; university: string; role: string; currentStreak: number };
 
 export function ActionTabs({ rows }: { rows: { action: { id: string; actionType: "saved" | "applied" }; post: Listing }[] }) {
@@ -27,6 +27,7 @@ export function AdminPostForm() {
     <div className="form-grid"><label>Category<select name="category">{categories.map(c => <option key={c} value={c}>{pretty(c)}</option>)}</select></label><label>Organization<input name="organization" required placeholder="Organization name"/></label></div>
     <label>Summary<textarea name="summary" required minLength={15} maxLength={800} placeholder="What should students know?"/></label>
     <label>Location or link<input name="locationOrLink" maxLength={200} placeholder="Yangon · In person / Online"/></label>
+    <label>Required skills<input name="requiredSkills" placeholder="Writing, Research methods, Communication"/><span className="form-note">Separate skills with commas. These power learner match scores.</span></label>
     <div className="form-grid"><label>Event date<input name="eventDate" type="date"/></label><label>Deadline<input name="deadline" type="date"/></label></div>
     <label className="checkbox-label"><input type="checkbox" name="isPinned"/> Pin announcement</label>
     {message && <div className={message === "Listing published." ? "success" : "error"}>{message}</div>}
@@ -46,6 +47,7 @@ function AdminPostEditor({ post, onClose }: { post: Listing; onClose: (saved?: b
       <label>Location or link<input name="locationOrLink" maxLength={200} defaultValue={post.locationOrLink}/></label>
       <label>Event date<input name="eventDate" type="date" defaultValue={post.eventDate ?? ""}/></label>
       <label>Deadline<input name="deadline" type="date" defaultValue={post.deadline ?? ""}/></label>
+      <label>Required skills<input name="requiredSkills" defaultValue={post.requiredSkills?.join(", ")??""} placeholder="Writing, Research methods"/></label>
       <label className="admin-edit-summary">Summary<textarea name="summary" required minLength={15} maxLength={800} defaultValue={post.summary}/></label>
       <label className="checkbox-label"><input type="checkbox" name="isPinned" defaultChecked={post.isPinned}/> Pin announcement</label>
     </div>
